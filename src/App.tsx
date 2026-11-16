@@ -219,7 +219,7 @@ export default function App() {
                 )}
               </aside>
             </div>
-            <ObservationLog target={plateTarget} passesData={explorer.passesData} />
+            <ObservationLog key={plateTarget.id} target={plateTarget} />
           </div>
         )}
 

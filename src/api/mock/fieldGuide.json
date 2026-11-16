@@ -1,0 +1,27 @@
+{
+  "_source": "Field guide notes shown above the user's own in the Observation Log. Keyed by target id. Written for the app, not from SPHEREx data.",
+  "notes": [
+    {
+      "id": "guide-barnard-1",
+      "author": "guide",
+      "targetId": "barnard",
+      "targetName": "Barnard’s Star",
+      "ra": 269.44626,
+      "dec": 4.76835,
+      "tag": "Movement",
+      "text": "Blink between the two passes and keep your eye on the star at the centre. Barnard’s Star crosses the sky faster than any other star, so in the seven months between visits it has crept a little to the north.",
+      "createdAt": "2026-11-16T00:00:00Z"
+    },
+    {
+      "id": "guide-m16-1",
+      "author": "guide",
+      "targetId": "m16",
+      "targetName": "Pillars of Creation",
+      "ra": 274.7125,
+      "dec": -13.835,
+      "tag": "Colour",
+      "text": "Set the colour key to D1, then to D6. In the shortest band the pillars all but vanish; in the longest they stand out clearly. Longer infrared light gets through dust that blocks shorter light.",
+      "createdAt": "2026-11-16T00:00:00Z"
+    }
+  ]
+}
