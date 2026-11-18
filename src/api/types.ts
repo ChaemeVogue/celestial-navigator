@@ -100,6 +100,12 @@ export type SpotScout = {
 export const OBSERVATION_TAGS = ['Movement', 'Brightness', 'Colour', 'Question'] as const
 export type ObservationTag = (typeof OBSERVATION_TAGS)[number]
 
+// What the plate showed when a note was written, so "View plate" can show it again. Passes are
+// named by id, not position, so a note still finds its pass if more passes are added later.
+export type PlateSnapshot =
+  | { mode: 'blink'; passId: string; band: string | null } // band null = the colour composite
+  | { mode: 'difference'; fromPassId: string; toPassId: string; band: string }
+
 export type Observation = {
   id: string
   author: 'guide' | 'you'
@@ -110,4 +116,5 @@ export type Observation = {
   text: string
   tag?: ObservationTag
   createdAt: string // ISO 8601
+  plate?: PlateSnapshot // missing on notes written before views were saved, and in Spectral
 }

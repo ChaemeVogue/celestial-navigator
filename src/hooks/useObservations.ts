@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { Observation, ObservationTag, Target } from '../api/types'
+import type { Observation, ObservationTag, PlateSnapshot, Target } from '../api/types'
 import { loadObservations, newObservationId, saveObservations } from '../utils/observations'
 
 // The user's notes across every target, remembered in this browser
@@ -9,21 +9,25 @@ export function useObservations() {
   useEffect(() => saveObservations(notes), [notes])
 
   // Returns the new note's id
-  const add = useCallback((target: Target, text: string, tag?: ObservationTag): string => {
-    const note: Observation = {
-      id: newObservationId(),
-      author: 'you',
-      targetId: target.id,
-      targetName: target.name,
-      ra: target.ra,
-      dec: target.dec,
-      text,
-      ...(tag && { tag }),
-      createdAt: new Date().toISOString(),
-    }
-    setNotes((all) => [note, ...all])
-    return note.id
-  }, [])
+  const add = useCallback(
+    (target: Target, text: string, tag?: ObservationTag, plate?: PlateSnapshot | null): string => {
+      const note: Observation = {
+        id: newObservationId(),
+        author: 'you',
+        targetId: target.id,
+        targetName: target.name,
+        ra: target.ra,
+        dec: target.dec,
+        text,
+        ...(tag && { tag }),
+        createdAt: new Date().toISOString(),
+        ...(plate && { plate }),
+      }
+      setNotes((all) => [note, ...all])
+      return note.id
+    },
+    [],
+  )
 
   const update = useCallback((id: string, text: string) => {
     setNotes((all) => all.map((n) => (n.id === id ? { ...n, text } : n)))

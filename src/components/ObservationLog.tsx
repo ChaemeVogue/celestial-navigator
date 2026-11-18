@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AnimationEvent, FormEvent, ReactNode } from 'react'
 import { OBSERVATION_TAGS } from '../api/types'
-import type { Observation, ObservationTag, Target } from '../api/types'
+import type { Observation, ObservationTag, Pass, PlateSnapshot, Target } from '../api/types'
 import { useObservations } from '../hooks/useObservations'
 import NoteInput, { NOTE_MAX } from './NoteInput'
 import { formatDec, formatRA } from '../utils/coords'
 import { formatDate } from '../utils/dates'
 import { guideNotesFor } from '../utils/observations'
-import { scrollToSection } from '../utils/scroll'
+import { describePlate } from '../utils/plateView'
 import './ObservationLog.css'
 
 // How long the button says "Recorded", and Share says "Link copied"
@@ -27,6 +27,9 @@ function prefersReducedMotion(): boolean {
 
 type Props = {
   target: Target
+  passes: Pass[]
+  plate: PlateSnapshot | null // what's on the plate now; null in Spectral or while loading
+  onViewPlate: (plate?: PlateSnapshot) => void // shows a note's view (or just the plate)
 }
 
 // True for a moment after trigger() is called
@@ -44,7 +47,7 @@ function useFlash(ms: number): [boolean, () => void] {
 
 // A field journal for the target on the plate: an always-open form, the field guide's notes,
 // then the user's own (newest first). Each note keeps the target and position it was written at.
-export default function ObservationLog({ target }: Props) {
+export default function ObservationLog({ target, passes, plate, onViewPlate }: Props) {
   const { notes, add, update, remove, restore } = useObservations()
   const [text, setText] = useState('')
   const [tag, setTag] = useState<ObservationTag | null>(null)
@@ -74,6 +77,7 @@ export default function ObservationLog({ target }: Props) {
     setUndoClosing(false)
   }
 
+  const plateLabel = plate && describePlate(plate, passes)
   const guide = guideNotesFor(target.id)
   const mine = notes.filter((n) => n.targetId === target.id)
   // Where the Undo line sits: in the deleted note's old place (notes are newest first)
@@ -90,7 +94,7 @@ export default function ObservationLog({ target }: Props) {
       setError('Write what you noticed first.')
       return
     }
-    const id = add(target, trimmed, tag ?? undefined)
+    const id = add(target, trimmed, tag ?? undefined, plate)
     setAppeared((a) => ({ ...a, [id]: 'added' }))
     setText('')
     setTag(null)
@@ -141,6 +145,7 @@ export default function ObservationLog({ target }: Props) {
           <span className="log__chip">{target.name}</span>
           <span className="log__chip">{formatRA(target.ra)}</span>
           <span className="log__chip">{formatDec(target.dec)}</span>
+          {plateLabel && <span className="log__chip">{plateLabel}</span>}
         </div>
         <label className="visually-hidden" htmlFor="log-text">
           Your observation
@@ -185,7 +190,7 @@ export default function ObservationLog({ target }: Props) {
           <p className="log__guide-label">✦ Field guide</p>
           {guide.map((n) => (
             <Slot key={n.id}>
-              <Entry note={n} onShare={share} />
+              <Entry note={n} passes={passes} onShare={share} onViewPlate={onViewPlate} />
             </Slot>
           ))}
           <hr className="log__rule" />
@@ -210,8 +215,10 @@ export default function ObservationLog({ target }: Props) {
               <Slot key={n.id} opening={appeared[n.id] === 'added'}>
                 <Entry
                   note={n}
+                  passes={passes}
                   appear={appeared[n.id]}
                   onShare={share}
+                  onViewPlate={onViewPlate}
                   onUpdate={update}
                   onDelete={del}
                 />
@@ -283,19 +290,22 @@ function useJustNow(createdAt: string): boolean {
 
 type EntryProps = {
   note: Observation
+  passes: Pass[]
   appear?: Appear
   onShare: (note: Observation) => Promise<boolean>
+  onViewPlate: (plate?: PlateSnapshot) => void
   onUpdate?: (id: string, text: string) => void
   onDelete?: (note: Observation) => void
 }
 
-function Entry({ note, appear, onShare, onUpdate, onDelete }: EntryProps) {
+function Entry({ note, passes, appear, onShare, onViewPlate, onUpdate, onDelete }: EntryProps) {
   const [draft, setDraft] = useState<string | null>(null)
   // Fading out before it's removed
   const [leaving, setLeaving] = useState(false)
   const [copied, flashCopied] = useFlash(FLASH_MS)
   const justNow = useJustNow(note.createdAt)
   const editing = draft !== null
+  const plateLabel = note.plate && describePlate(note.plate, passes)
 
   const save = () => {
     const trimmed = draft?.trim()
@@ -327,6 +337,8 @@ function Entry({ note, appear, onShare, onUpdate, onDelete }: EntryProps) {
             {justNow ? 'Just now' : formatDate(note.createdAt)}
           </span>
         )}
+        {note.author === 'you' && plateLabel && <span aria-hidden="true">·</span>}
+        {plateLabel && <span>{plateLabel}</span>}
         {note.tag && <span className="log__tag log__tag--static">{note.tag}</span>}
       </div>
 
@@ -355,11 +367,7 @@ function Entry({ note, appear, onShare, onUpdate, onDelete }: EntryProps) {
           </span>
         ) : (
           <>
-            <button
-              type="button"
-              className="log__view"
-              onClick={() => scrollToSection('instrument')}
-            >
+            <button type="button" className="log__view" onClick={() => onViewPlate(note.plate)}>
               View plate →
             </button>
             <span className="log__minor">
