@@ -8,7 +8,8 @@ export function useObservations() {
 
   useEffect(() => saveObservations(notes), [notes])
 
-  const add = useCallback((target: Target, text: string, tag?: ObservationTag) => {
+  // Returns the new note's id
+  const add = useCallback((target: Target, text: string, tag?: ObservationTag): string => {
     const note: Observation = {
       id: newObservationId(),
       author: 'you',
@@ -21,6 +22,7 @@ export function useObservations() {
       createdAt: new Date().toISOString(),
     }
     setNotes((all) => [note, ...all])
+    return note.id
   }, [])
 
   const update = useCallback((id: string, text: string) => {

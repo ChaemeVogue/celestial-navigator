@@ -64,6 +64,43 @@
   margin-top: 10px;
 }
 
+/* Under the box: a notice when a paste was cut (left), the character count (right) */
+.log__input-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 8px;
+}
+
+.log__cut {
+  flex: 1 1 260px;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--brass-light);
+}
+
+.log__cut:empty {
+  display: none;
+}
+
+.log__count {
+  margin-left: auto;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.log__count--near {
+  color: var(--brass-light);
+}
+
+.log__count--over {
+  color: #f09595;
+}
+
 .log__error {
   margin-top: 8px;
   font-size: var(--fs-small);
@@ -145,14 +182,30 @@
 }
 
 .log__entry {
+  position: relative;
   padding: 24px 0;
 }
 
-.log__guide-label + .log__entry {
+/* Each row sits in a slot whose height can open from nothing or close to nothing. The inner box
+   reaches into the panel's padding so the brass margin tick isn't clipped. */
+.log__slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  scroll-margin: 24px; /* breathing room when a new note scrolls into view */
+}
+
+.log__slot-inner {
+  min-height: 0;
+  overflow: hidden;
+  margin-left: -16px;
+  padding-left: 16px;
+}
+
+.log__guide-label + .log__slot .log__entry {
   padding-top: 12px;
 }
 
-.log__entry + .log__entry {
+.log__slot + .log__slot .log__entry {
   border-top: 1px solid rgba(201, 165, 90, 0.18);
 }
 
@@ -263,4 +316,100 @@
   text-transform: uppercase;
   letter-spacing: 2.5px;
   color: var(--brass-light);
+}
+
+/* Ink-in (option 2 of docs/design/observation-log-ink-in.md): room opens, the note fades in, and a
+   brass tick in the margin fades away. A note brought back by Undo skips the opening. */
+@keyframes log-open {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+
+@keyframes log-close {
+  to {
+    grid-template-rows: 0fr;
+  }
+}
+
+@keyframes log-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes log-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes log-tick {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.log__slot--open {
+  animation: log-open 0.35s ease-out;
+}
+
+.log__entry--ink {
+  animation: log-fade-in 0.5s ease-out 0.26s both;
+}
+
+.log__entry--restored {
+  animation: log-fade-in 0.4s ease-out;
+}
+
+.log__entry--ink::before,
+.log__entry--restored::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: -14px;
+  width: 3px;
+  background: var(--brass);
+  opacity: 0;
+  animation: log-tick 2.4s ease-out both;
+}
+
+.log__entry--ink::before {
+  animation-delay: 0.26s;
+}
+
+.log__entry--leaving {
+  opacity: 0;
+  transition: opacity 0.22s ease-in;
+}
+
+.log__undo {
+  animation: log-fade-in 0.25s ease-out;
+}
+
+.log__slot--closing {
+  animation: log-close 0.38s ease-in 0.25s both;
+}
+
+.log__slot--closing .log__undo {
+  animation: log-fade-out 0.25s ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log__slot--open,
+  .log__slot--closing,
+  .log__entry--ink,
+  .log__entry--restored,
+  .log__undo {
+    animation: none;
+  }
+
+  .log__entry--ink::before,
+  .log__entry--restored::before {
+    display: none;
+  }
 }
