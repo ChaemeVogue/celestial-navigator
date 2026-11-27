@@ -92,3 +92,29 @@ export type SpotScout = {
   estimateSeconds: number
   job: SpotJob
 }
+
+// ---- Observation notes ----
+
+// A note written about a target. Field guide notes ship with the app; the user's own live in
+// the browser (utils/observations.ts). Each keeps where it was written, for a future notebook.
+export const OBSERVATION_TAGS = ['Movement', 'Brightness', 'Colour', 'Question'] as const
+export type ObservationTag = (typeof OBSERVATION_TAGS)[number]
+
+// What the plate showed when a note was written, so "View plate" can show it again. Passes are
+// named by id, not position, so a note still finds its pass if more passes are added later.
+export type PlateSnapshot =
+  | { mode: 'blink'; passId: string; band: string | null } // band null = the colour composite
+  | { mode: 'difference'; fromPassId: string; toPassId: string; band: string }
+
+export type Observation = {
+  id: string
+  author: 'guide' | 'you'
+  targetId: string // Target.id, or a spot's "spot_ra_dec" id
+  targetName: string
+  ra: number // decimal degrees: the target's centre when the note was written
+  dec: number
+  text: string
+  tag?: ObservationTag
+  createdAt: string // ISO 8601
+  plate?: PlateSnapshot // missing on notes written before views were saved, and in Spectral
+}

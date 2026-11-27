@@ -22,6 +22,8 @@ import { usePreloadImages } from './hooks/usePreloadImages'
 import { useUrlState } from './hooks/useUrlState'
 import { hasBandImages, imageForBand } from './utils/bands'
 import { scrollToSection } from './utils/scroll'
+import { resolvePlate, snapshotPlate } from './utils/plateView'
+import type { PlateSnapshot } from './api/types'
 
 // How long a newly opened plate rests on pass I before the blink starts by itself
 const AUTOPLAY_DELAY_MS = 1000
@@ -108,6 +110,25 @@ export default function App() {
     const timer = setTimeout(play, AUTOPLAY_DELAY_MS)
     return () => clearTimeout(timer)
   }, [canAutoplay, play])
+
+  // What's on the plate now, for a note to keep; and putting a note's view back on the plate.
+  // Spectral views aren't kept yet.
+  const currentPlate =
+    explorer.passesStatus === 'ready'
+      ? snapshotPlate(view, passes, explorer.passIndex, band?.band ?? null, comparison)
+      : null
+  const viewPlate = (plate?: PlateSnapshot) => {
+    const settings = plate ? resolvePlate(plate, passes) : null
+    if (settings?.view === 'difference') {
+      explorer.setComparison(settings.comparison)
+      explorer.setView('difference')
+    } else if (settings) {
+      explorer.setView('blink') // also pauses the blink, so the plate stays on that pass
+      explorer.setPassIndex(settings.passIndex)
+      explorer.setBand(settings.band)
+    }
+    scrollToSection('instrument')
+  }
 
   // Picking a star, or entering coordinates, takes you down to the plate.
   const selectedId = selected?.id
@@ -219,7 +240,13 @@ export default function App() {
                 )}
               </aside>
             </div>
-            <ObservationLog target={plateTarget} passesData={explorer.passesData} />
+            <ObservationLog
+              key={plateTarget.id}
+              target={plateTarget}
+              passes={passes}
+              plate={currentPlate}
+              onViewPlate={viewPlate}
+            />
           </div>
         )}
 

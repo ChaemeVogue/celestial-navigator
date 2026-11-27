@@ -1,86 +1,415 @@
 .log {
   margin-top: var(--gap);
+  padding: 28px;
 }
 
-.log__head {
+/* The always-open form */
+.log__form {
+  margin-top: 24px;
+  padding: 20px 22px;
+  border: 1px solid var(--border-soft);
+  background: var(--panel-deep);
+}
+
+.log__context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.log__label {
+  margin-right: 6px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-faint);
+}
+
+.log__chip {
+  padding: 3px 8px;
+  border: 1px solid var(--border-faint);
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--brass-light);
+}
+
+.log__input {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 4px 0;
+  border: none;
+  border-bottom: 1px dashed var(--border-soft);
+  background: transparent;
+  font-family: var(--font-note);
+  font-style: italic;
+  font-size: var(--fs-note-small);
+  line-height: 1.5;
+  color: var(--text);
+  resize: vertical;
+}
+
+.log__input::placeholder {
+  color: var(--text-faint);
+}
+
+.log__input:focus-visible {
+  outline: none;
+  border-bottom: 1px solid var(--brass-light);
+}
+
+.log__input--edit {
+  margin-top: 10px;
+}
+
+/* Under the box: a notice when a paste was cut (left), the character count (right) */
+.log__input-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px 24px;
+  gap: 4px 16px;
+  margin-top: 8px;
 }
 
-.log__record {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  font-size: var(--fs-label);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 2px;
+.log__cut {
+  flex: 1 1 260px;
+  font-size: var(--fs-small);
+  line-height: 1.4;
   color: var(--brass-light);
 }
 
-.log__scroll {
-  margin-top: 12px;
-  overflow-x: auto;
+.log__cut:empty {
+  display: none;
 }
 
-.log__table {
-  width: 100%;
-  min-width: 720px;
-  border-collapse: collapse;
+.log__count {
+  margin-left: auto;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
 }
 
-.log__table th {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border-soft);
-  font-size: var(--fs-label);
-  font-weight: 600;
-  text-align: left;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-  color: var(--text-muted);
+.log__count--near {
+  color: var(--brass-light);
 }
 
-.log__table td {
-  padding: 12px;
-  border-bottom: 1px solid var(--border-faint);
+.log__count--over {
+  color: #f09595;
+}
+
+.log__error {
+  margin-top: 8px;
   font-size: var(--fs-small);
-  vertical-align: middle;
+  color: #f09595;
 }
 
-.log__note {
-  font-family: var(--font-note);
-  font-style: italic;
-  font-size: var(--fs-note-small);
+.log__form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
 }
 
-.log__status {
-  display: inline-block;
-  padding: 3px 10px;
-  border: 1px solid;
+.log__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.log__tag {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-faint);
+  background: transparent;
   font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 2px;
+  color: var(--text-faint);
 }
 
-.log__status--candidate,
-.log__status--confirmed {
+.log__tag[aria-pressed='true'],
+.log__tag--static {
   border-color: var(--brass);
   color: var(--brass-light);
 }
 
-.log__status--unreviewed {
-  border-color: var(--text-faint);
+.log__tag--static {
+  min-height: 0;
+  padding: 2px 8px;
+}
+
+.log__submit {
+  min-height: var(--tap);
+  padding: 10px 16px;
+  border: 1px solid var(--brass);
+  background: transparent;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--brass-light);
+}
+
+.log__submit:hover {
+  background: rgba(201, 165, 90, 0.12);
+}
+
+/* Field guide, then a double rule, then the user's notes */
+.log__guide {
+  margin-top: 32px;
+}
+
+.log__guide-label {
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--brass);
+}
+
+.log__rule {
+  height: 3px;
+  margin: 8px 0;
+  border: none;
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.log__entry {
+  position: relative;
+  padding: 24px 0;
+}
+
+/* Each row sits in a slot whose height can open from nothing or close to nothing. The inner box
+   reaches into the panel's padding so the brass margin tick isn't clipped. */
+.log__slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  scroll-margin: 24px; /* breathing room when a new note scrolls into view */
+}
+
+.log__slot-inner {
+  min-height: 0;
+  overflow: hidden;
+  margin-left: -16px;
+  padding-left: 16px;
+}
+
+.log__guide-label + .log__slot .log__entry {
+  padding-top: 12px;
+}
+
+.log__slot + .log__slot .log__entry {
+  border-top: 1px solid rgba(201, 165, 90, 0.18);
+}
+
+.log__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
   color: var(--text-faint);
 }
 
-.log__placeholder td {
+.log__meta:empty {
+  display: none;
+}
+
+.log__note {
+  margin-top: 10px;
+  font-family: var(--font-note);
+  font-style: italic;
+  font-size: var(--fs-note-small);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.log__meta:empty + .log__note {
+  margin-top: 0;
+}
+
+.log__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.log__view {
+  padding: 6px 0;
+  border: none;
+  background: none;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  color: var(--brass-light);
+}
+
+/* Share · Edit · Delete: quieter than View plate */
+.log__minor {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--text-faint);
+  opacity: 0.8;
+}
+
+.log__minor button {
+  padding: 6px 0;
+  border: none;
+  background: none;
+  font-size: var(--fs-small);
+  color: var(--text-faint);
+}
+
+.log__minor button:hover {
+  color: var(--text);
+}
+
+.log__empty {
+  padding: 24px 0;
   font-family: var(--font-note);
   font-style: italic;
   font-size: var(--fs-note-small);
   color: var(--text-faint);
-  border-bottom: 1px dashed var(--border-faint);
+}
+
+/* Feedback: the button confirms, a fresh note says "Just now", a deleted one can be undone */
+.log__submit--done {
+  border-color: var(--brass-light);
+  background: rgba(201, 165, 90, 0.18);
+}
+
+.log__just-now {
+  color: var(--brass-light);
+}
+
+.log__undo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-note);
+  font-style: italic;
+  font-size: var(--fs-note-small);
+  color: var(--text-faint);
+}
+
+.log__undo button {
+  padding: 6px 0;
+  border: none;
+  background: none;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  color: var(--brass-light);
+}
+
+/* Ink-in (option 2 of docs/design/observation-log-ink-in.md): room opens, the note fades in, and a
+   brass tick in the margin fades away. A note brought back by Undo skips the opening. */
+@keyframes log-open {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+
+@keyframes log-close {
+  to {
+    grid-template-rows: 0fr;
+  }
+}
+
+@keyframes log-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes log-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes log-tick {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.log__slot--open {
+  animation: log-open 0.35s ease-out;
+}
+
+.log__entry--ink {
+  animation: log-fade-in 0.5s ease-out 0.26s both;
+}
+
+.log__entry--restored {
+  animation: log-fade-in 0.4s ease-out;
+}
+
+.log__entry--ink::before,
+.log__entry--restored::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: -14px;
+  width: 3px;
+  background: var(--brass);
+  opacity: 0;
+  animation: log-tick 2.4s ease-out both;
+}
+
+.log__entry--ink::before {
+  animation-delay: 0.26s;
+}
+
+.log__entry--leaving {
+  opacity: 0;
+  transition: opacity 0.22s ease-in;
+}
+
+.log__undo {
+  animation: log-fade-in 0.25s ease-out;
+}
+
+.log__slot--closing {
+  animation: log-close 0.38s ease-in 0.25s both;
+}
+
+.log__slot--closing .log__undo {
+  animation: log-fade-out 0.25s ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log__slot--open,
+  .log__slot--closing,
+  .log__entry--ink,
+  .log__entry--restored,
+  .log__undo {
+    animation: none;
+  }
+
+  .log__entry--ink::before,
+  .log__entry--restored::before {
+    display: none;
+  }
 }
